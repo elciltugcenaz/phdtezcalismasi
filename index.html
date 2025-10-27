@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Araştırma Anketi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255,255,255,0.1) 0%, transparent 50%);
+            animation: pulse 10s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+        
+        .container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.2);
+            padding: 35px;
+            max-width: 560px;
+            width: 100%;
+            text-align: center;
+            animation: slideUp 0.6s ease-out;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .emoji {
+            font-size: 48px;
+            margin-bottom: 15px;
+            animation: wave 2s ease-in-out infinite;
+        }
+        
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(15deg); }
+            75% { transform: rotate(-15deg); }
+        }
+        
+        h1 {
+            color: #1a1a1a;
+            margin-bottom: 12px;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            color: #4a4a4a;
+            margin-bottom: 28px;
+            font-size: 15px;
+            line-height: 1.7;
+            font-weight: 400;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border: 2px solid #e9ecef;
+            padding: 20px;
+            margin-bottom: 28px;
+            text-align: left;
+            border-radius: 16px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+        
+        .info-box p {
+            margin: 8px 0;
+            color: #495057;
+            font-size: 14px;
+            line-height: 1.6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-box strong {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .emoji-inline {
+            font-size: 18px;
+            display: inline-block;
+        }
+        
+        .start-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px 42px;
+            font-size: 17px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            width: 100%;
+            max-width: 320px;
+            letter-spacing: 0.3px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .start-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .start-button:hover::before {
+            left: 100%;
+        }
+        
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+        }
+        
+        .start-button:active {
+            transform: translateY(-1px);
+        }
+        
+        .start-button:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+        
+        .loading {
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading p {
+            margin-top: 8px;
+            color: #6c757d;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 28px;
+                border-radius: 20px;
+            }
+            
+            .emoji {
+                font-size: 42px;
+                margin-bottom: 12px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .subtitle {
+                font-size: 14px;
+                margin-bottom: 24px;
+            }
+            
+            .info-box {
+                padding: 16px;
+                margin-bottom: 24px;
+                border-radius: 14px;
+            }
+            
+            .info-box p {
+                font-size: 13px;
+                margin: 6px 0;
+            }
+            
+            .start-button {
+                padding: 14px 36px;
+                font-size: 16px;
+                max-width: 100%;
+                border-radius: 45px;
+            }
+            
+            .spinner {
+                width: 40px;
+                height: 40px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px;
+                border-radius: 18px;
+            }
+            
+            .emoji {
+                font-size: 36px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .subtitle {
+                font-size: 13px;
+            }
+            
+            .info-box {
+                padding: 14px;
+            }
+            
+            .info-box p {
+                font-size: 12px;
+            }
+            
+            .start-button {
+                padding: 13px 32px;
+                font-size: 15px;
+            }
+        }
+        
+        /* Landscape phone optimization */
+        @media (max-height: 500px) and (orientation: landscape) {
+            body {
+                align-items: flex-start;
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+                margin-top: 10px;
+            }
+            
+            .emoji {
+                font-size: 32px;
+                margin-bottom: 8px;
+            }
+            
+            h1 {
+                font-size: 20px;
+                margin-bottom: 8px;
+            }
+            
+            .subtitle {
+                font-size: 12px;
+                margin-bottom: 16px;
+            }
+            
+            .info-box {
+                padding: 12px;
+                margin-bottom: 16px;
+            }
+            
+            .info-box p {
+                font-size: 11px;
+                margin: 4px 0;
+            }
+            
+            .start-button {
+                padding: 12px 28px;
+                font-size: 14px;
+            }
+        }
+        
+        /* Dark mode support (optional) */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+            }
+        }
+        
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+            }
+            
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="emoji">👋</div>
+        <h1>Araştırma Anketi</h1>
+        <p class="subtitle">Merhabalar, sizi Dokuz Eylül Üniversitesi Psikoloji bölümü Doktora öğrencisi Tuğçenaz Elcil tarafından, Prof. Dr. Serap Akfırat danışmanlığında yürütülen doktora tezi araştırmasına davet ediyoruz. 
+
+            Bu ankete psikoloji bölümü öğrencilerinin katılması beklenmektedir. Anketi tamamlamak yaklaşık 5 dakika sürmektedir. Bu çalışma toplam iki aşamadan oluşmaktadır; bu ikinci aşamasıdır. 
+            
+            Çalışmanın veri toplama süreci tamamlandığında, her iki anketi de tamamlayan katılımcılar arasından rastgele seçilecek 4 kişiye 250 TL'lik Amazon hediye çeki verilecektir.</p>
+        
+        <div class="info-box">
+            <p><span class="emoji-inline">📋</span><strong>Anket Süresi:</strong> Yaklaşık 5 dakika sürecektir.</p>
+            <p><span class="emoji-inline">🔒</span><strong>Gizlilik:</strong> Verileriniz anonim ve gizli tutulacaktır.</p>
+            <p><span class="emoji-inline">✅</span><strong>Katılım:</strong> Gönüllülük esaslıdır.</p>
+        </div>
+        
+        <button class="start-button" onclick="assignGroup()">
+            Ankete Başla
+        </button>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Yönlendiriliyorsunuz...</p>
+        </div>
+    </div>
+
+    <script>
+        // 3 Google Form linkinizi buraya ekleyin
+        const FORMS = {
+            group1: "https://forms.gle/8u4HJ17rGC83fraE8", // d1
+            group2: "https://forms.gle/LNe8j5XFhaF3CMxE6", // s2
+            group3: "https://forms.gle/Kepef8aWeCnWKEi77"  // k3
+        };
+
+        // Daha önce grup atanmışsa tekrar atama
+        function checkExistingAssignment() {
+            const assignedGroup = sessionStorage.getItem('assigned_group');
+            if (assignedGroup) {
+                // Daha önce atanmış grup varsa, sadece ona yönlendir
+                redirectToForm(assignedGroup);
+                return true;
+            }
+            return false;
+        }
+
+        // Random grup atama ve yönlendirme
+        function assignGroup() {
+            // Eğer zaten bir grup atanmışsa, yönlendir
+            if (checkExistingAssignment()) {
+                return;
+            }
+
+            // Loading göster
+            document.querySelector('.start-button').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+
+            // Random grup seç (1-3 arası)
+            const randomGroup = Math.floor(Math.random() * 3) + 1;
+            const groupKey = 'group' + randomGroup;
+            
+            // Seçilen grubu sessionStorage'a kaydet
+            sessionStorage.setItem('assigned_group', groupKey);
+            
+            // 1.5 saniye sonra yönlendir (kullanıcıya görmesi için)
+            setTimeout(() => {
+                redirectToForm(groupKey);
+            }, 1500);
+        }
+
+        // Google Form'a yönlendirme
+        function redirectToForm(groupKey) {
+            const formUrl = FORMS[groupKey];
+            
+            if (!formUrl || formUrl.includes('YOUR_FORM_LINK')) {
+                alert('HATA: Lütfen FORMS objesindeki Google Form linklerini güncelleyin!');
+                return;
+            }
+            
+            // Google Form'a yönlendir
+            window.location.href = formUrl;
+        }
+
+        // Sayfa yüklendiğinde kontrol et (geri dönüş için)
+        window.addEventListener('load', function() {
+            // URL'de ?test=group1 gibi parametre varsa test için doğrudan yönlendir
+            const urlParams = new URLSearchParams(window.location.search);
+            const testGroup = urlParams.get('test');
+            
+            if (testGroup && (testGroup === '1' || testGroup === '2' || testGroup === '3')) {
+                const groupKey = 'group' + testGroup;
+                redirectToForm(groupKey);
+            } else if (checkExistingAssignment()) {
+                // Eğer daha önce atanmışsa yönlendir
+                document.querySelector('.start-button').style.display = 'none';
+                document.getElementById('loading').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
+
