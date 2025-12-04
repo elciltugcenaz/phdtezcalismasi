@@ -351,7 +351,7 @@
 
             Bu ankete psikoloji bölümü öğrencilerinin katılması beklenmektedir. Anketi tamamlamak yaklaşık 5 dakika sürmektedir. Bu çalışma toplam iki aşamadan oluşmaktadır; bu ikinci aşamasıdır. 
             
-            Çalışmanın veri toplama süreci tamamlandığında, her iki anketi de tamamlayan katılımcılar arasından rastgele seçilecek 4 kişiye 250 TL'lik Amazon hediye çeki verilecektir.</p>
+            Çalışmanın veri toplama süreci tamamlandığında, her iki anketi de tamamlayan katılımcılar arasından rastgele seçilecek 4 kişiye 350 TL'lik Amazon hediye çeki verilecektir.</p>
         
         <div class="info-box">
             <p><span class="emoji-inline">📋</span><strong>Anket Süresi:</strong> Yaklaşık 5 dakika sürecektir.</p>
@@ -388,7 +388,43 @@
             return false;
         }
 
-        // Random grup atama ve yönlendirme
+        // Grup sayaçlarını al veya başlat
+        function getGroupCounts() {
+            const counts = localStorage.getItem('group_counts');
+            if (counts) {
+                return JSON.parse(counts);
+            }
+            return { group1: 0, group2: 0, group3: 0 };
+        }
+
+        // Grup sayaçlarını kaydet
+        function saveGroupCounts(counts) {
+            localStorage.setItem('group_counts', JSON.stringify(counts));
+        }
+
+        // En az kişiye sahip grubu bul (dengeli dağılım için)
+        function getBalancedGroup() {
+            const counts = getGroupCounts();
+            
+            // En az kişiye sahip grubu bul
+            let minCount = Math.min(counts.group1, counts.group2, counts.group3);
+            let availableGroups = [];
+            
+            if (counts.group1 === minCount) availableGroups.push('group1');
+            if (counts.group2 === minCount) availableGroups.push('group2');
+            if (counts.group3 === minCount) availableGroups.push('group3');
+            
+            // Eğer birden fazla grup eşitse, rastgele seç
+            const selectedGroup = availableGroups[Math.floor(Math.random() * availableGroups.length)];
+            
+            // Seçilen grubun sayacını artır
+            counts[selectedGroup]++;
+            saveGroupCounts(counts);
+            
+            return selectedGroup;
+        }
+
+        // Dengeli grup atama ve yönlendirme
         function assignGroup() {
             // Eğer zaten bir grup atanmışsa, yönlendir
             if (checkExistingAssignment()) {
@@ -399,9 +435,8 @@
             document.querySelector('.start-button').style.display = 'none';
             document.getElementById('loading').style.display = 'block';
 
-            // Random grup seç (1-3 arası)
-            const randomGroup = Math.floor(Math.random() * 3) + 1;
-            const groupKey = 'group' + randomGroup;
+            // Dengeli dağılım için en az kişiye sahip grubu seç
+            const groupKey = getBalancedGroup();
             
             // Seçilen grubu sessionStorage'a kaydet
             sessionStorage.setItem('assigned_group', groupKey);
